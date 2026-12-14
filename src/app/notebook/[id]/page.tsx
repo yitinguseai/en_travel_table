@@ -282,6 +282,7 @@ export default function NotebookPage() {
               <div className="flex flex-wrap gap-2">
                 {members.map(m => (
                   <button
+                    translate="no"
                     key={m.id}
                     onClick={() => { setSelectedMember(m.name); setNewMemberName('') }}
                     className={`rounded-lg px-3 py-1.5 text-sm border transition-colors ${
@@ -328,6 +329,7 @@ export default function NotebookPage() {
               <span key={m.id} className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm bg-zinc-100 text-zinc-700 border border-zinc-200">
                 {m.name}
                 <button
+                  translate="no"
                   type="button"
                   onClick={() => handleDeleteMember(m.name)}
                   className="ml-1 text-zinc-400 hover:text-red-500 transition-colors"
@@ -433,6 +435,7 @@ export default function NotebookPage() {
             <div className="flex gap-2 items-center">
               <label className="text-xs text-zinc-500 shrink-0">小數位數</label>
               <select
+                translate="no"
                 value={newCurrencyDecimals}
                 onChange={e => setNewCurrencyDecimals(e.target.value)}
                 className="h-8 rounded-md border border-zinc-200 bg-white px-2 text-sm"
@@ -516,6 +519,7 @@ export default function NotebookPage() {
           </div>
           <div className="flex flex-wrap items-center gap-3 mt-2 text-sm text-zinc-500">
             <button
+              translate="no"
               onClick={() => setMembersOpen(true)}
               className="inline-flex items-center gap-1 rounded-md bg-zinc-100 hover:bg-indigo-50 hover:text-indigo-600 border border-zinc-200 hover:border-indigo-300 px-2.5 py-1 text-xs font-medium transition-colors"
             >
@@ -523,6 +527,7 @@ export default function NotebookPage() {
             </button>
             <span>·</span>
             <button
+              translate="no"
               onClick={() => setCurrenciesOpen(true)}
               className="inline-flex items-center gap-1 hover:opacity-80 transition-opacity"
             >
@@ -536,6 +541,7 @@ export default function NotebookPage() {
                 <span className="flex items-center gap-1">
                   <span className="text-indigo-600 font-medium">{identity}</span>
                   <button
+                    translate="no"
                     onClick={() => {
                       sessionStorage.removeItem(`notebook_identity_${id}`)
                       setIdentity(null)
@@ -557,6 +563,7 @@ export default function NotebookPage() {
         <div className="max-w-2xl mx-auto flex gap-1">
           {tabs.map(tab => (
             <button
+              translate="no"
               key={tab.key}
               onClick={() => {
                 if (tab.key === 'settlement') router.push(`/notebook/${id}/settlement`)
@@ -787,7 +794,7 @@ function CollectionTab({
                 <div className="flex flex-col gap-1">
                   <label className="text-xs font-medium text-zinc-500">帳戶資訊（銀行帳號、LINE Pay 等）</label>
                   <textarea
-                translate="no"
+                    translate="no"
                     className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     rows={3}
                     placeholder="例：玉山銀行 808-123456789 王小明"
@@ -810,7 +817,7 @@ function CollectionTab({
                       <span>📷</span>
                       <span>{qrPreview ? '更換圖片' : '上傳 QR Code'}</span>
                       <input
-                    translate="no"
+                        translate="no"
                         type="file"
                         accept={IMAGE_UPLOAD_ACCEPT}
                         className="hidden"

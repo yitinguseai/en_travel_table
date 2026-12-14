@@ -281,6 +281,7 @@ export default function EditExpensePage() {
       <div className="bg-white border-b border-zinc-200 px-4 py-4 sticky top-0 z-10">
         <div className="max-w-2xl mx-auto flex items-center gap-4">
           <button
+            translate="no"
             onClick={() => router.back()}
             className="text-zinc-500 hover:text-zinc-800 transition-colors"
           >
@@ -374,6 +375,7 @@ export default function EditExpensePage() {
             <p className="text-sm font-medium text-zinc-700 mb-3">費用類型</p>
             <div className="flex rounded-lg border border-zinc-200 overflow-hidden">
               <button
+                translate="no"
                 type="button"
                 onClick={() => setVisibility('shared')}
                 className={`flex-1 py-2.5 text-sm font-medium transition-colors ${
@@ -385,6 +387,7 @@ export default function EditExpensePage() {
                 共同分攤
               </button>
               <button
+                translate="no"
                 type="button"
                 onClick={() => setVisibility('private')}
                 className={`flex-1 py-2.5 text-sm font-medium border-l border-zinc-200 transition-colors ${
@@ -409,6 +412,7 @@ export default function EditExpensePage() {
                 <div className="flex gap-2">
                   {(['equal', 'custom', 'ratio'] as SplitMethod[]).map(m => (
                     <button
+                      translate="no"
                       key={m}
                       type="button"
                       onClick={() => setSplitMethod(m)}
@@ -429,6 +433,7 @@ export default function EditExpensePage() {
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-medium text-zinc-700">分攤成員</p>
                   <button
+                    translate="no"
                     type="button"
                     onClick={() => setAddMemberInline(v => !v)}
                     className="text-xs text-indigo-600 hover:text-indigo-800 font-medium"
@@ -451,7 +456,7 @@ export default function EditExpensePage() {
                 {splits.map((split, idx) => (
                   <div key={split.member_name} className="flex items-center gap-3">
                     <input
-                    translate="no"
+                      translate="no"
                       type="checkbox"
                       id={`split-${idx}`}
                       checked={split.checked}
@@ -530,7 +535,7 @@ export default function EditExpensePage() {
                 <p className="text-xs text-indigo-600">已有收據，重新上傳將取代</p>
               )}
               <input
-                    translate="no"
+                translate="no"
                 type="file"
                 accept={IMAGE_UPLOAD_ACCEPT}
                 onChange={e => {

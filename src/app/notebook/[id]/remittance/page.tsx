@@ -181,6 +181,7 @@ export default function RemittancePage() {
       <div className="bg-white border-b border-zinc-200 px-4 py-4 sticky top-0 z-10">
         <div className="max-w-2xl mx-auto flex items-center gap-4">
           <button
+            translate="no"
             onClick={() => router.push(`/notebook/${id}`)}
             className="text-zinc-500 hover:text-zinc-800 transition-colors"
           >
@@ -401,7 +402,7 @@ function TransferCard({
                   上傳付款憑證
                 </span>
                 <input
-                    translate="no"
+                  translate="no"
                   type="file"
                   accept={IMAGE_UPLOAD_ACCEPT}
                   className="hidden"

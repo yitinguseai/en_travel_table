@@ -1,3 +1,4 @@
+import { expenseInputSchema, EXPENSE_INPUT_ERROR } from '@/lib/expense-validation'
 import { TABLES } from '@/lib/project'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
@@ -28,6 +29,10 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     const { id } = await params
     const body = await request.json()
     const { title, date, amount, currency, payer, split_method, splits, notes, visibility, receipt_url } = body
+
+    if (!expenseInputSchema.safeParse(body).success) {
+      return NextResponse.json({ error: EXPENSE_INPUT_ERROR }, { status: 400 })
+    }
 
     const supabase = createClient()
 

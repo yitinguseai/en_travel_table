@@ -1,3 +1,4 @@
+import { expenseInputSchema, EXPENSE_INPUT_ERROR } from '@/lib/expense-validation'
 import { TABLES } from '@/lib/project'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
@@ -28,6 +29,10 @@ export async function POST(request: NextRequest) {
 
     if (!notebook_id || !title || !date || amount == null || !currency || !payer || !split_method || !splits || !visibility || !created_by) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
+    }
+
+    if (!expenseInputSchema.safeParse(body).success) {
+      return NextResponse.json({ error: EXPENSE_INPUT_ERROR }, { status: 400 })
     }
 
     const supabase = createClient()
