@@ -8,6 +8,7 @@ import { formatTransferText } from '@/lib/settlement'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { NotebookNav } from '@/components/notebook-nav'
 
 interface SettlementData {
   balances: Balance[]
@@ -238,6 +239,7 @@ export default function SettlementPage() {
         </div>
       </div>
 
+      <NotebookNav notebookId={id} active="settlement" />
       <div className="max-w-2xl mx-auto px-4 py-6 flex flex-col gap-6">
         {allCurrencies.length === 0 && (
           <div className="text-center py-20 text-zinc-400">尚無費用可結算</div>

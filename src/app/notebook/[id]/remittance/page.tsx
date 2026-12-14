@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
+import { NotebookNav } from '@/components/notebook-nav'
 import { IMAGE_UPLOAD_ACCEPT, IMAGE_UPLOAD_HINT, validateImageUpload } from '@/lib/upload'
 import { canChangeRemittance, REMITTANCE_LABELS, REMITTANCE_STEP } from '@/lib/remittance-status'
 import type { SettlementItem, CollectionInfo, Currency, RemittanceStatus, Member } from '@/types'
@@ -131,6 +132,7 @@ export default function RemittancePage() {
 
   return <div className="min-h-screen bg-zinc-50 text-zinc-900">
     <header className="border-b border-zinc-200 bg-white"><div className="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center gap-4"><Link href={`/notebook/${id}`} className="text-sm text-zinc-500">← {title || '記帳本'}</Link><h1 className="font-semibold">分攤確認</h1></div></header>
+    <NotebookNav notebookId={id} active="remittance" wide />
     <main className="max-w-5xl mx-auto p-4 sm:p-6 flex flex-col gap-5">
       {loading ? <p role="status" className="text-zinc-500 py-10 text-center">載入中…</p> : <>
         <section className="p-4 bg-white rounded-xl border border-zinc-200 flex flex-wrap gap-3 items-center justify-between"><div><p className="text-xs text-zinc-500">目前操作身分</p><p translate="no" className="text-xl font-semibold">{identity ? `${identity}（你）` : '尚未選擇身分'}</p></div><Link href={`/notebook/${id}`} className="text-sm text-zinc-500 underline">{identity ? '不是你？返回切換身分' : '返回記帳本選擇身分'}</Link></section>

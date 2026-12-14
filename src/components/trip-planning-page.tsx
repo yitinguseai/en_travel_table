@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { NotebookNav } from '@/components/notebook-nav'
 import type { Flight, ChecklistItem } from '@/lib/trip-planning'
 
 type FlightDraft = Omit<Flight, 'id'>
@@ -97,9 +98,8 @@ export function TripPlanningPage({ mode }: { mode: 'flights' | 'checklist' }) {
   return <div className="min-h-screen bg-zinc-50 text-zinc-900">
     <header className="border-b border-zinc-200 bg-white"><div className="max-w-5xl mx-auto px-4 py-4 flex flex-wrap gap-4 items-center">
       <Link href={`/notebook/${id}`} className="text-sm text-zinc-600">← 記帳本</Link><h1 className="font-semibold">{title || '旅行規劃'}</h1>
-    </div><nav aria-label="旅行規劃頁面" className="max-w-5xl mx-auto px-4 flex gap-4">
-      {(['flights', 'checklist'] as const).map(page => <Link key={page} translate="no" aria-current={mode === page ? 'page' : undefined} href={`/notebook/${id}/${page}`} className={`px-2 py-3 text-sm border-b-2 ${mode === page ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-zinc-500'}`}>{page === 'flights' ? '航班資訊' : 'Checklist 清單'}</Link>)}
-    </nav></header>
+    </div></header>
+    <NotebookNav notebookId={id} active={mode} wide />
     <main className="max-w-5xl mx-auto px-4 py-6 flex flex-col gap-5">
       {error && <div role="alert" className="rounded-lg bg-red-50 text-red-700 p-3 text-sm"><p translate="no">{error}</p>{loading === false && <button type="button" className="underline mt-2" onClick={() => void load()}>重新載入</button>}</div>}
       {closed && <p className="text-sm bg-amber-50 text-amber-900 p-3 rounded-lg">記帳本已關閉，目前僅供查看。</p>}

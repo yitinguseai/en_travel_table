@@ -2,8 +2,8 @@
 
 import { IMAGE_UPLOAD_ACCEPT, IMAGE_UPLOAD_HINT, validateImageUpload } from '@/lib/upload'
 
-import { useEffect, useState, useCallback } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+import { Suspense, useEffect, useState, useCallback } from 'react'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import type { Notebook, Member, Currency, Expense } from '@/types'
 import { formatAmount } from '@/lib/utils'
@@ -18,8 +18,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-
-type Tab = 'expenses' | 'settlement' | 'remittance' | 'collection' | 'flights' | 'checklist'
+import { NotebookNav } from '@/components/notebook-nav'
 
 interface NotebookData {
   notebook: Notebook
@@ -36,9 +35,14 @@ function Spinner() {
 }
 
 export default function NotebookPage() {
+  return <Suspense fallback={<div className="min-h-screen bg-zinc-50"><Spinner /></div>}>
+    <NotebookContent />
+  </Suspense>
+}
+
+function NotebookContent() {
   const params = useParams<{ id: string }>()
   const id = params.id
-  const router = useRouter()
 
   const [data, setData] = useState<NotebookData | null>(null)
   const [expenses, setExpenses] = useState<Expense[]>([])
@@ -47,7 +51,8 @@ export default function NotebookPage() {
   const [newMemberName, setNewMemberName] = useState('')
   const [selectedMember, setSelectedMember] = useState('')
   const [identityLoading, setIdentityLoading] = useState(false)
-  const [activeTab, setActiveTab] = useState<Tab>('expenses')
+  const searchParams = useSearchParams()
+  const activeTab = searchParams.get('tab') === 'collection' ? 'collection' : 'expenses'
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [membersOpen, setMembersOpen] = useState(false)
@@ -247,15 +252,6 @@ export default function NotebookPage() {
       setAddCurrencyLoading(false)
     }
   }
-
-  const tabs: { key: Tab; label: string }[] = [
-    { key: 'expenses', label: '費用' },
-    { key: 'settlement', label: '結算' },
-    { key: 'remittance', label: '分攤確認' },
-    { key: 'collection', label: '收款資訊' },
-    { key: 'flights', label: '航班資訊' },
-    { key: 'checklist', label: 'Checklist' },
-  ]
 
   if (loading) return <div className="min-h-screen bg-zinc-50"><Spinner /></div>
   if (error) {
@@ -561,29 +557,7 @@ export default function NotebookPage() {
       </div>
 
       {/* Tabs */}
-      <div className="bg-white border-b border-zinc-200 px-4">
-        <div className="max-w-2xl mx-auto flex gap-1 overflow-x-auto">
-          {tabs.map(tab => (
-            <button
-              translate="no"
-              key={tab.key}
-              onClick={() => {
-                if (tab.key === 'settlement') router.push(`/notebook/${id}/settlement`)
-                else if (tab.key === 'remittance') router.push(`/notebook/${id}/remittance`)
-                else if (tab.key === 'flights' || tab.key === 'checklist') router.push(`/notebook/${id}/${tab.key}`)
-                else setActiveTab(tab.key)
-              }}
-              className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
-                activeTab === tab.key
-                  ? 'border-indigo-600 text-indigo-600'
-                  : 'border-transparent text-zinc-500 hover:text-zinc-800'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <NotebookNav notebookId={id} active={activeTab} />
 
       {/* Content */}
       <div className="max-w-2xl mx-auto px-4 py-6 pb-24">
