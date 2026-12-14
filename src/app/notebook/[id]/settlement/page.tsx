@@ -396,7 +396,7 @@ export default function SettlementPage() {
                 className="w-full"
                 onClick={() => router.push(`/notebook/${id}/remittance`)}
               >
-                前往匯款追蹤 →
+                前往分攤確認 →
               </Button>
             )}
 

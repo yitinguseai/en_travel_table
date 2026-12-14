@@ -251,7 +251,7 @@ export default function NotebookPage() {
   const tabs: { key: Tab; label: string }[] = [
     { key: 'expenses', label: '費用' },
     { key: 'settlement', label: '結算' },
-    { key: 'remittance', label: '匯款' },
+    { key: 'remittance', label: '分攤確認' },
     { key: 'collection', label: '收款資訊' },
     { key: 'flights', label: '航班資訊' },
     { key: 'checklist', label: 'Checklist' },
