@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 
-type Tab = 'expenses' | 'settlement' | 'remittance' | 'collection'
+type Tab = 'expenses' | 'settlement' | 'remittance' | 'collection' | 'flights' | 'checklist'
 
 interface NotebookData {
   notebook: Notebook
@@ -253,6 +253,8 @@ export default function NotebookPage() {
     { key: 'settlement', label: '結算' },
     { key: 'remittance', label: '匯款' },
     { key: 'collection', label: '收款資訊' },
+    { key: 'flights', label: '航班資訊' },
+    { key: 'checklist', label: 'Checklist' },
   ]
 
   if (loading) return <div className="min-h-screen bg-zinc-50"><Spinner /></div>
@@ -560,7 +562,7 @@ export default function NotebookPage() {
 
       {/* Tabs */}
       <div className="bg-white border-b border-zinc-200 px-4">
-        <div className="max-w-2xl mx-auto flex gap-1">
+        <div className="max-w-2xl mx-auto flex gap-1 overflow-x-auto">
           {tabs.map(tab => (
             <button
               translate="no"
@@ -568,9 +570,10 @@ export default function NotebookPage() {
               onClick={() => {
                 if (tab.key === 'settlement') router.push(`/notebook/${id}/settlement`)
                 else if (tab.key === 'remittance') router.push(`/notebook/${id}/remittance`)
+                else if (tab.key === 'flights' || tab.key === 'checklist') router.push(`/notebook/${id}/${tab.key}`)
                 else setActiveTab(tab.key)
               }}
-              className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+              className={`px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
                 activeTab === tab.key
                   ? 'border-indigo-600 text-indigo-600'
                   : 'border-transparent text-zinc-500 hover:text-zinc-800'

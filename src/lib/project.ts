@@ -12,6 +12,8 @@ export const TABLES = {
   expense_splits: `${prefix}_expense_splits`,
   settlement_items: `${prefix}_settlement_items`,
   collection_info: `${prefix}_collection_info`,
+  flights: `${prefix}_flights`,
+  checklist_items: `${prefix}_checklist_items`,
 } as const
 
 export const BUCKETS = {
