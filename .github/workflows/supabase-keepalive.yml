@@ -1,19 +1,32 @@
-name: YT001 Supabase Keep-Alive
+name: YT001 Supabase Health Check
 
 on:
   schedule:
-    - cron: '0 0 */3 * *'  # every 3 days
+    # 每週一、四 UTC 01:17（台灣 09:17），間隔 3～4 天。
+    - cron: '17 1 * * 1,4'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: yt001-supabase-health-check
+  cancel-in-progress: false
+
 jobs:
-  ping:
+  health-check:
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
-      - name: Ping Supabase
-        run: |
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
-            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}" \
-            "${{ secrets.SUPABASE_URL }}/rest/v1/yt001_notebooks?select=id&limit=1")
-          echo "Response: $STATUS"
-          [ "$STATUS" = "200" ] || exit 1
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Read YT001 public health status
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          # 使用 Publishable / anon key，禁止填入 Secret / service role key。
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: node scripts/check-supabase-health.mjs

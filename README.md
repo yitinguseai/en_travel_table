@@ -51,7 +51,7 @@ GitHub、Supabase、Resend 與部署平台分開管理。Fork 不會轉移金鑰
 2. 在 `.env.local` 與部署平台設定 `.env.example` 列出的變數；service role key 與 Resend API key 僅供伺服器使用。
 3. 目前寄件者為 Resend 測試地址 `onboarding@resend.dev`。正式寄送需驗證自己的寄件網域並調整寄件者。
 4. 部署平台需連接 `yitinguseai/en_travel_table` 的 `main` 分支並設定環境變數；推送是否自動部署由平台設定決定。
-5. 保活工作流程在 `.github/workflows/supabase-keepalive.yml`。在自己的 GitHub 儲存庫 Actions secrets 設定 `SUPABASE_URL` 與 `SUPABASE_ANON_KEY`，並在 fork 啟用工作流程。
+5. 保活工作流程在 `.github/workflows/supabase-keepalive.yml`。在自己的 GitHub 儲存庫 Actions secrets 設定 `SUPABASE_URL` 與 `SUPABASE_ANON_KEY`（Publishable / anon key），執行下方健康檢查 SQL，並在 fork 啟用工作流程。
 6. 一般記帳本 14 天未開啟自動刪除需另行啟用 Supabase `pg_cron`；`yiting.useai@gmail.com` 建立的記帳本排除在清理之外（信箱比對忽略大小寫與頭尾空白）。SQL 檔提供設定範例。
 
 目前儲存庫未包含實際服務金鑰或部署專案綁定。
@@ -87,3 +87,18 @@ GitHub、Supabase、Resend 與部署平台分開管理。Fork 不會轉移金鑰
 若曾啟用舊的自動清理排程，請在 Supabase SQL Editor 執行 `supabase/migrations/20261118_yt001_preserve_owner_notebooks.sql`。此檔只更新既有、已知名稱且操作 YT001 記帳本的清理排程，保留原本時間與啟用狀態；不會立即刪除資料或建立新排程。若沒有排程則不做變更。自訂名稱或由其他服務執行的清理作業需要另行檢查。
 
 只更新 GitHub 或 Vercel 不會更新 Supabase 既有排程。空白資料庫使用最新版建表 SQL 中的清理範例即可，不需重新執行建表檔。
+
+## 免費方案的定期健康檢查
+
+工作流程 `.github/workflows/supabase-keepalive.yml` 每週一、四台灣時間 09:17 查詢一次 `yt001_health_check`（GitHub 排程可能延遲）。只讀取公開的 `YT001 / ok`，不存取帳目、不寫入假資料、不修改記帳本存取時間。
+
+設定步驟：
+
+1. 既有資料庫在 Supabase SQL Editor 執行 `supabase/migrations/20261214_yt001_health_check.sql`；不要重新執行整份建表檔。新資料庫的建表檔已包含相同設定。
+2. GitHub 儲存庫 → Settings → Secrets and variables → Actions → New repository secret，設定 `SUPABASE_URL`（與本機 `NEXT_PUBLIC_SUPABASE_URL` 相同）及 `SUPABASE_ANON_KEY`（與本機 `NEXT_PUBLIC_SUPABASE_ANON_KEY` 相同）。**不要填入 Secret / service role key。** Vercel 的環境變數不會自動同步到 GitHub。
+3. 上傳程式後，在 Actions 啟用工作流程，選擇 **YT001 Supabase Health Check → Run workflow**，確認成功。新的 Publishable key 透過 `apikey` 標頭使用，不當作 Bearer JWT。
+4. 在 GitHub 個人通知設定確認 Actions 失敗通知已開啟，每月至少檢查一次排程狀態。公開儲存庫 60 天無活動可能停用排程，不能依賴它永遠執行。
+
+檢查會驗證 HTTP 狀態與實際回傳的 YT001 狀態列（空陣列也算失敗），設定逾時並最多嘗試三次。工作流程不需安裝專案依賴，失敗時不輸出金鑰與回應內容。
+
+這是低頻健康檢查，不能保證 Supabase 免費專案永不暫停；仍需留意平台通知、實際使用並另外備份資料表及圖片。
