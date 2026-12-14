@@ -36,7 +36,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       .from(TABLES.notebooks)
       .update({ is_closed: action === 'close' })
       .eq('id', id)
-      .select()
+      .select('id,title,creator_email,is_closed,created_at,last_accessed_at')
       .single()
 
     if (error) {

@@ -173,7 +173,7 @@ export default function SettlementPage() {
   }
 
   async function handleSave() {
-    if (!data) return
+    if (!data || saving) return
     setSaving(true)
     try {
       const res = await fetch(`/api/notebooks/${id}/settlement`, {

@@ -8,7 +8,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const { id } = await params
 
     const [notebookRes, membersRes, currenciesRes] = await Promise.all([
-      supabase.from(TABLES.notebooks).select('*').eq('id', id).single(),
+      supabase.from(TABLES.notebooks).select('id,title,creator_email,is_closed,created_at,last_accessed_at').eq('id', id).single(),
       supabase.from(TABLES.members).select('*').eq('notebook_id', id),
       supabase.from(TABLES.currencies).select('*').eq('notebook_id', id),
     ])

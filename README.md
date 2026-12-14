@@ -125,3 +125,17 @@ GitHub、Supabase、Resend 與部署平台分開管理。Fork 不會轉移金鑰
 身分沿用記帳本的成員選擇與連結分享模式；API 會核對送入的成員與該款項的收付角色，但這並非帳號登入驗證。付款狀態追蹤可在記帳本關閉後繼續處理。未儲存的試算結算不可操作。
 
 驗證：`node --test tests/*.test.cjs`、`npm run build`。
+
+## 記帳本密碼與防重複結算
+
+部署前先在 Supabase SQL Editor 執行 `supabase/migrations/20261214_yt001_access_and_settlement.sql`。可重複執行，不會清除既有付款或憑證；未設定函式時，解鎖／儲存結算會停止並提示設定未完成。
+
+- 所有記帳本頁面、帳目與付款 API、航班、Checklist、收款資訊及圖片上傳均經伺服器 Proxy 檢查。無密碼記帳本維持連結分享；有密碼者先解鎖，建立者建立成功時會取得解鎖 Cookie。
+- 密碼以 bcrypt 驗證，Cookie 使用 HttpOnly、SameSite=Lax、HTTPS 時 Secure；24 小時到期，且綁定記帳本與密碼雜湊指紋。回傳的記帳本資料不含 password_hash。
+- 可設定伺服器 Secret `NOTEBOOK_SESSION_SECRET`；若未設定，簽章使用既有服務金鑰加用途字串後衍生的金鑰，因此既有部署不必另外輸入新金鑰。更換簽章金鑰或記帳本密碼會使舊 Cookie 失效。
+- 解鎖限流保存於資料庫，不靠單一伺服器記憶體：每本記帳本／來源識別每 15 分鐘最多五次，來源僅保存不可逆的 HMAC 識別。
+- 現有公開 Storage 圖片網址仍維持公開，新增記帳本密碼不會撤銷已分享的圖片連結。若需要圖片本身也受密碼保護，需另行遷移私人 bucket 與授權圖片讀取。
+- 儲存結算由後端重新計算，不信任前端送來的金額。資料庫交易鎖定同本記帳本與現有付款列：同一結算重送回傳原列；未付款且無憑證的結算才可因費用變更重新計算；任何已付款、已確認或有憑證的結算不得直接覆寫。
+- 偵測到舊的重複付款列時回傳衝突，保留原資料供人工核對。更新費用與儲存之間若快照已改變，同樣回傳衝突。
+
+安全修正驗證：`node --test tests/*.test.cjs`；安裝 PGlite 後使用 `PGLITE_MODULE` 指定套件路徑執行 `node tests/database-safety.cjs`；安裝 Playwright／Chromium 後使用 `PLAYWRIGHT_MODULE`、`CHROMIUM_EXECUTABLE` 指定路徑執行 `node tests/notebook-access-browser.cjs`。後兩者只使用本機測試資料，瀏覽器測試會啟動本機模擬 API 與測試網站，不修改正式資料庫。

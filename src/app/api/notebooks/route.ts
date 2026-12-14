@@ -1,3 +1,4 @@
+import { setNotebookSession } from '@/lib/notebook-session'
 import { TABLES } from '@/lib/project'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
@@ -11,7 +12,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { title, creator_email, password } = body
 
-    if (!title || !creator_email) {
+    if (typeof title !== 'string' || !title.trim() || typeof creator_email !== 'string' || !creator_email.trim() || (password !== undefined && (typeof password !== 'string' || Buffer.byteLength(password) > 72))) {
       return NextResponse.json({ error: 'title and creator_email are required' }, { status: 400 })
     }
 
@@ -46,7 +47,9 @@ export async function POST(request: NextRequest) {
       html: `<p>Your notebook <strong>${title}</strong> has been created.</p><p><a href="${notebookUrl}">Open notebook</a></p><p>Link: ${notebookUrl}</p>`,
     })
 
-    return NextResponse.json(data, { status: 201 })
+    const response = NextResponse.json(data, { status: 201 })
+    if (passwordHash) setNotebookSession(response, request, data.id, passwordHash)
+    return response
   } catch (err) {
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
