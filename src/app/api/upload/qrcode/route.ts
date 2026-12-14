@@ -18,9 +18,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: uploadError }, { status: 400 })
     }
 
-    const ext = file.name.split('.').pop() ?? 'jpg'
-    const safeName = encodeURIComponent(memberName)
-    const path = `${notebookId}/${safeName}_${Date.now()}.${ext}`
+    const suffix = file.name.split('.').pop() ?? 'png'
+    const ext = /^[a-z0-9]{1,8}$/i.test(suffix) ? suffix : 'png'
+    const path = `${notebookId}/${crypto.randomUUID()}.${ext}`
 
     const supabase = createClient()
     const { data, error } = await supabase.storage

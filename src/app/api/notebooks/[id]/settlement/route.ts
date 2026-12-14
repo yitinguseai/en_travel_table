@@ -21,7 +21,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
     const expenses = (data ?? []) as (Expense & { splits: ExpenseSplit[] })[]
     const balances = calculateBalances(expenses)
-    const transfers = generateTransferList(balances)
+    const { data: currencies, error: currencyError } = await supabase.from(TABLES.currencies).select('code,decimal_places').eq('notebook_id', id)
+    if (currencyError) return NextResponse.json({ error: '讀取幣別小數位失敗' }, { status: 500 })
+    const decimalMap = Object.fromEntries((currencies ?? []).map(c => [c.code, c.decimal_places]))
+    const transfers = generateTransferList(balances, decimalMap)
 
     return NextResponse.json({ balances, transfers })
   } catch (err) {

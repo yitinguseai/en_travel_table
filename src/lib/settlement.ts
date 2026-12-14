@@ -30,12 +30,16 @@ export function calculateBalances(expenses: (Expense & { splits: ExpenseSplit[] 
   return Array.from(balanceMap.values())
 }
 
-export function generateTransferList(balances: Balance[]): SettlementItem[] {
+export function generateTransferList(balances: Balance[], decimalMap: Record<string, number> = {}): SettlementItem[] {
   const currencies = [...new Set(balances.map(b => b.currency))]
   const transfers: SettlementItem[] = []
 
   for (const currency of currencies) {
-    const currencyBalances = balances.filter(b => b.currency === currency)
+    const requested = decimalMap[currency] ?? 2
+    const decimals = Number.isInteger(requested) && requested >= 0 && requested <= 6 ? requested : 2
+    const scale = 10 ** decimals
+    // 以幣別最小顯示單位結算，保留三位小數並避免浮點殘差。
+    const currencyBalances = balances.filter(b => b.currency === currency).map(b => ({ ...b, net: Math.round(b.net * scale) }))
 
     const creditors = currencyBalances.filter(b => b.net > 0).map(b => ({ ...b }))
     const debtors = currencyBalances.filter(b => b.net < 0).map(b => ({ ...b }))
@@ -51,9 +55,9 @@ export function generateTransferList(balances: Balance[]): SettlementItem[] {
       const debtor = debtors[di]
 
       const amount = Math.min(creditor.net, -debtor.net)
-      const roundedAmount = Math.round(amount * 100) / 100
+      const roundedAmount = amount / scale
 
-      if (roundedAmount > 0.01) {
+      if (amount > 0) {
         transfers.push({
           id: crypto.randomUUID(),
           notebook_id: '',
@@ -70,8 +74,8 @@ export function generateTransferList(balances: Balance[]): SettlementItem[] {
       creditor.net -= amount
       debtor.net += amount
 
-      if (Math.abs(creditor.net) < 0.01) ci++
-      if (Math.abs(debtor.net) < 0.01) di++
+      if (creditor.net === 0) ci++
+      if (debtor.net === 0) di++
     }
   }
 
