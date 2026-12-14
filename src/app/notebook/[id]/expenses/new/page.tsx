@@ -501,6 +501,7 @@ export default function NewExpensePage() {
                 {splits.map((split, idx) => (
                   <div key={split.member_name} className="flex items-center gap-3">
                     <input
+                    translate="no"
                       type="checkbox"
                       id={`split-${idx}`}
                       checked={split.checked}
@@ -582,6 +583,7 @@ export default function NewExpensePage() {
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium text-zinc-700">備註（選填）</label>
               <textarea
+                translate="no"
                 className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 rows={2}
                 placeholder="附加說明"
@@ -593,6 +595,7 @@ export default function NewExpensePage() {
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium text-zinc-700">收據照片（選填）</label>
               <input
+                    translate="no"
                 type="file"
                 accept={IMAGE_UPLOAD_ACCEPT}
                 onChange={e => {

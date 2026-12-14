@@ -787,6 +787,7 @@ function CollectionTab({
                 <div className="flex flex-col gap-1">
                   <label className="text-xs font-medium text-zinc-500">帳戶資訊（銀行帳號、LINE Pay 等）</label>
                   <textarea
+                translate="no"
                     className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     rows={3}
                     placeholder="例：玉山銀行 808-123456789 王小明"
@@ -809,6 +810,7 @@ function CollectionTab({
                       <span>📷</span>
                       <span>{qrPreview ? '更換圖片' : '上傳 QR Code'}</span>
                       <input
+                    translate="no"
                         type="file"
                         accept={IMAGE_UPLOAD_ACCEPT}
                         className="hidden"

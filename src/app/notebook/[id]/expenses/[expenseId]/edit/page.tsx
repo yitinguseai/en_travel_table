@@ -451,6 +451,7 @@ export default function EditExpensePage() {
                 {splits.map((split, idx) => (
                   <div key={split.member_name} className="flex items-center gap-3">
                     <input
+                    translate="no"
                       type="checkbox"
                       id={`split-${idx}`}
                       checked={split.checked}
@@ -514,6 +515,7 @@ export default function EditExpensePage() {
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium text-zinc-700">備註（選填）</label>
               <textarea
+                translate="no"
                 className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 rows={2}
                 placeholder="附加說明"
@@ -528,6 +530,7 @@ export default function EditExpensePage() {
                 <p className="text-xs text-indigo-600">已有收據，重新上傳將取代</p>
               )}
               <input
+                    translate="no"
                 type="file"
                 accept={IMAGE_UPLOAD_ACCEPT}
                 onChange={e => {

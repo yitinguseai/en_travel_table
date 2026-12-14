@@ -401,6 +401,7 @@ function TransferCard({
                   上傳付款憑證
                 </span>
                 <input
+                    translate="no"
                   type="file"
                   accept={IMAGE_UPLOAD_ACCEPT}
                   className="hidden"
